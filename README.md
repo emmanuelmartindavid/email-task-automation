@@ -1,0 +1,138 @@
+# Generador de Correos de Migración
+
+Este proyecto es una aplicación de escritorio desarrollada en Python que automatiza la generación de correos electrónicos para el proceso de migración de sucursales. La aplicación utiliza PyQt5 para la interfaz gráfica y se integra con Microsoft Outlook para el envío de correos.
+
+## Características
+
+- 🖥️ Interfaz gráfica intuitiva
+- 📧 Integración con Microsoft Outlook
+- 📁 Gestión de plantillas de correo
+- 🏦 Manejo de múltiples sucursales
+- 📅 Programación de tareas de migración
+- 🔄 Generación automática de correos basados en plantillas
+
+## Herramientas de Desarrollo
+
+Este proyecto fue desarrollado utilizando las siguientes herramientas:
+
+- **Python 3.7+** - Lenguaje de programación principal
+- **PyQt5** - Framework para la interfaz gráfica
+- **Microsoft Outlook** - Cliente de correo electrónico
+- **Cursor** - IDE con capacidades de IA para desarrollo asistido
+- **Git** - Control de versiones
+- **PyInstaller** - Empaquetado de la aplicación
+
+### 🤖 Desarrollo con IA
+
+Este proyecto fue desarrollado en parte con la asistencia de **Cursor**, un IDE moderno que utiliza inteligencia artificial para mejorar la productividad del desarrollo. Cursor ayudó en:
+
+- Generación de código y documentación
+- Refactoring y optimización
+- Debugging y resolución de problemas
+- Mejora de la estructura del proyecto
+- Traducción y estandarización de comentarios
+
+## Requisitos Previos
+
+- Python 3.7 o superior
+- Microsoft Outlook instalado
+- Windows 10 o superior
+
+## Instalación
+
+1. Clonar el repositorio:
+```bash
+git clone https://github.com/TU_USUARIO/correo-proyecto.git
+cd correo-proyecto
+```
+
+2. Crear un entorno virtual:
+```bash
+python -m venv .venv
+```
+
+3. Activar el entorno virtual:
+```bash
+# En Windows
+.\.venv\Scripts\activate
+```
+
+4. Instalar las dependencias:
+```bash
+pip install -r requirements.txt
+```
+
+## Configuración
+
+1. Asegúrate de tener el archivo `sucursales.csv` en el directorio raíz del proyecto
+2. Verifica que el archivo `config.json` contenga la configuración correcta para:
+   - Sufijos de correo electrónico
+   - Tareas de migración
+   - Configuración de la interfaz
+
+### 📋 Configuración de Sucursales
+
+El archivo `sucursales.csv` incluido en el proyecto contiene **datos de ejemplo** con 20 sucursales ficticias para demostración. Para usar el proyecto en producción:
+
+1. **Reemplaza el contenido** del archivo `sucursales.csv` con tus datos reales
+2. **Mantén el formato**: `Sucursal,Codigo` en la primera línea
+3. **Estructura esperada**:
+   ```csv
+   Sucursal,Codigo
+   NOMBRE SUCURSAL, 1234
+   OTRA SUCURSAL, 5678
+   ```
+
+#### 📝 Datos de Ejemplo Incluidos
+
+Los datos actuales son ficticios y incluyen sucursales como:
+- CENTRO PRINCIPAL (0001)
+- PLAZA MAYOR (0002)
+- BARRIO NORTE (0003)
+- etc.
+
+**⚠️ Importante**: Estos datos son solo para demostración. Reemplázalos con información real de tu organización antes de usar en producción.
+
+## Uso
+
+1. Ejecuta la aplicación:
+```bash
+python main.py
+```
+
+2. En la interfaz:
+   - Selecciona la cuenta de correo a utilizar
+   - Elige el tipo de tarea
+   - Ingresa el número de semana
+   - Busca y selecciona las sucursales
+   - Configura la fecha y otros parámetros necesarios
+   - Selecciona la carpeta de plantillas
+   - Haz clic en "Generar Correo"
+
+## Estructura del Proyecto
+
+```
+correo-proyecto/
+├── main.py              # Punto de entrada de la aplicación
+├── ui_manager.py        # Gestión de la interfaz de usuario
+├── email_manager.py     # Lógica de generación de correos
+├── config.json          # Configuración general
+├── requirements.txt     # Dependencias del proyecto
+└── sucursales.csv      # Base de datos de sucursales
+```
+
+## Contribuir
+
+1. Haz un Fork del proyecto
+2. Crea una rama para tu feature (`git checkout -b feature/AmazingFeature`)
+3. Commit tus cambios (`git commit -m 'Add some AmazingFeature'`)
+4. Push a la rama (`git push origin feature/AmazingFeature`)
+5. Abre un Pull Request
+
+## Licencia
+
+Este proyecto está bajo la Licencia MIT - ver el archivo [LICENSE](LICENSE) para más detalles.
+
+## Soporte
+
+Si tienes alguna pregunta o problema, por favor abre un issue en el repositorio. 
