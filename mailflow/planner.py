@@ -2,16 +2,17 @@
 import argparse
 import csv
 import datetime
-import html
 import json
 import re
+import sqlite3
 from pathlib import Path
 
 GROUPED = {"tarea-notificacion", "tarea-9", "tarea-2", "tarea-4"}
 INDIVIDUAL = {"tarea-conforme", "tarea-11"}
 MIGRATION = ("13", "14", "15", "17", "18", "19", "26", "27", "28")
 TASKS = GROUPED | INDIVIDUAL | {"Dia-Migracion"}
-TOKEN = re.compile(r"\{\{([A-Z_]+)\}\}")
+from .templates import DEFAULT_CATALOG, load_catalog, render
+from .history import record_plan
 
 
 def load_branches(path):
@@ -30,20 +31,8 @@ def load_branches(path):
     return branches
 
 
-def render(template, variables, escape=False):
-    def replace(match):
-        key = match.group(1)
-        if key not in variables:
-            raise ValueError(f"Unknown or missing template variable: {key}")
-        value = variables[key]
-        return html.escape(value) if escape else value
-    result = TOKEN.sub(replace, template)
-    if "{{" in result or "}}" in result:
-        raise ValueError("Unresolved template token")
-    return result
-
-
-def plan(branches, codes, task, date, patches=()):
+def plan(branches, codes, task, date, patches=(), catalog=None):
+    catalog = load_catalog(DEFAULT_CATALOG) if catalog is None else catalog
     if task not in TASKS:
         raise ValueError("Unsupported task")
     if datetime.date.fromisoformat(date).isoformat() != date:
@@ -51,7 +40,7 @@ def plan(branches, codes, task, date, patches=()):
     codes = sorted(codes)
     if not codes or len(codes) != len(set(codes)) or any(c not in branches for c in codes):
         raise ValueError("Select unique known branch codes")
-    patches = list(patches)
+    patches = sorted(patches)
     if len(patches) != len(set(patches)) or any(not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", p) for p in patches):
         raise ValueError("Invalid or duplicate patch identifiers")
     if patches and task != "Dia-Migracion":
@@ -62,8 +51,11 @@ def plan(branches, codes, task, date, patches=()):
         labels = ", ".join(f"{branches[c]} ({c})" for c in selected)
         variables = {"SUCURSAL": labels, "CODIGO": ", ".join(selected), "FECHA": date,
                      "TAREA": name, "PARCHE": patch or "No especificado"}
-        subject = render("{{TAREA}} | {{SUCURSAL}} | {{FECHA}}", variables)
-        body = render("<p>Task: {{TAREA}}</p><p>Branches: {{SUCURSAL}}</p><p>Date: {{FECHA}}</p><p>Patch: {{PARCHE}}</p>", variables, escape=True)
+        template = catalog.get(name, catalog["default"])
+        subject = render(template["subject"], variables)
+        if any(ord(c) < 32 for c in subject):
+            raise ValueError("Subject contains control characters")
+        body = render(template["html_body"], variables, escape=True)
         drafts.append({"task": name, "branches": selected, "patch": patch,
                        "subject": subject, "html_body": body,
                        "recipients": [f"branch-{c}@example.invalid" for c in selected]})
@@ -88,10 +80,15 @@ def main():
     parser.add_argument("--task", choices=sorted(TASKS), required=True)
     parser.add_argument("--date", required=True)
     parser.add_argument("--patch", action="append", default=[])
+    parser.add_argument("--catalog", type=Path, default=DEFAULT_CATALOG)
+    parser.add_argument("--history", type=Path, help="Explicitly record offline drafts in a local SQLite ledger")
     args = parser.parse_args()
     try:
-        print(json.dumps(plan(load_branches(args.branches), args.branch, args.task, args.date, args.patch), ensure_ascii=False, indent=2))
-    except (OSError, ValueError, TypeError, KeyError) as exc:
+        result = plan(load_branches(args.branches), args.branch, args.task, args.date, args.patch, load_catalog(args.catalog))
+        if args.history:
+            result["history"] = record_plan(args.history, result)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    except (OSError, ValueError, TypeError, KeyError, sqlite3.Error) as exc:
         parser.error(str(exc))
 
 
