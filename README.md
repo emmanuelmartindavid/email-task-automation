@@ -11,6 +11,17 @@ python -m mailflow.planner --branch 0001 --branch 0002 --task Dia-Migracion --da
 
 The independent planner validates branch codes, ISO dates and patch identifiers, supports grouped, individual and migration-day draft plans, and renders escaped HTML. All preview recipients use example.invalid. The preview does not import Outlook, create mailbox items or send messages. Its built-in templates are demonstration content, not reproductions of private OFT files. See [roadmap](docs/roadmap.md).
 
+## Templates and replay protection
+
+The versioned demo catalog lives in `mailflow/demo_templates.json`. An optional trusted local catalog can be selected with `--catalog`. Unknown tokens, duplicate keys and malformed fields are rejected. Dynamic HTML values are escaped; catalog HTML itself is trusted content, not sanitized untrusted markup.
+
+```sh
+mkdir -p artifacts
+python -m mailflow.planner --branch 0001 --task tarea-notificacion --date 2026-12-15 --history artifacts/history.db
+```
+
+The optional SQLite ledger identifies each logical draft by task, selected branches, migration date and patch. Exact replays are unchanged; modified content under an existing identity is a conflict, never silently overwritten. SQLite serializes writes. This protects the offline ledger only, not the historical Outlook application's mailbox. Omitting --history leaves preview generation read-only.
+
 ## Historical desktop application
 
 # Generador de Correos de Migración
