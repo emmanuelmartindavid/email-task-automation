@@ -8,7 +8,7 @@ logger = logging.getLogger(__name__)
 
 class EmailManager:
     GROUPED_TASKS = ["tarea-notificacion", "tarea-9", "tarea-2", "tarea-4"]
-     INDIVIDUAL_TASKS = ["tarea-conforme"]
+    INDIVIDUAL_TASKS = ["tarea-conforme"]
     # Emails for migration day
     MIGRATION_DAY_TASKS = ["13", "14", "15", "17", "18", "19", "26", "27", "28"]
 
