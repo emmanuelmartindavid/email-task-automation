@@ -22,6 +22,15 @@ python -m mailflow.planner --branch 0001 --task tarea-notificacion --date 2026-1
 
 The optional SQLite ledger identifies each logical draft by task, selected branches, migration date and patch. Exact replays are unchanged; modified content under an existing identity is a conflict, never silently overwritten. SQLite serializes writes. This protects the offline ledger only, not the historical Outlook application's mailbox. Omitting --history leaves preview generation read-only.
 
+## Desktop preview studio
+
+```sh
+python -m pip install -r requirements-preview.txt
+python -m mailflow.desktop
+```
+
+The desktop studio supports workflow selection, date and patch input, searchable branch selection, individual draft previews, recipient inspection and explicitly confirmed local persistence. Editing any planning input invalidates the previous preview. All recipients remain synthetic; no Outlook installation or credentials are necessary. The local ledger is stored under the user's home directory at .mailflow/history.db. The interface uses the bundled demo catalog, not private OFT templates, and blocks external preview resources and links. CI exercises actual GUI interactions in offscreen mode and captures a screenshot.
+
 ## Historical desktop application
 
 # Generador de Correos de Migración
