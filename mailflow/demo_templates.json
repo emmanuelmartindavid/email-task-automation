@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "templates": {
+    "default": {
+      "subject": "{{TAREA}} | {{SUCURSAL}} | {{FECHA}}",
+      "html_body": "<p>Task: {{TAREA}}</p><p>Branches: {{SUCURSAL}}</p><p>Date: {{FECHA}}</p><p>Patch: {{PARCHE}}</p>"
+    },
+    "tarea-notificacion": {
+      "subject": "Migration notification | {{SUCURSAL}} | {{FECHA}}",
+      "html_body": "<h2>Migration notification (demo)</h2><p>Branches: {{SUCURSAL}}</p><p>Scheduled date: {{FECHA}}</p>"
+    },
+    "tarea-18": {
+      "subject": "Patch review | {{SUCURSAL}} | {{PARCHE}}",
+      "html_body": "<h2>Patch review (demo)</h2><p>Branch: {{SUCURSAL}}</p><p>Date: {{FECHA}}</p><p>Patch: {{PARCHE}}</p>"
+    }
+  }
+}
