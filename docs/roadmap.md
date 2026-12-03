@@ -7,3 +7,5 @@
 5. Reproducible demonstration, documentation, portfolio and release.
 
 The original Outlook application is retained as legacy. The new preview never sends or saves Outlook messages. The separate opt-in Outlook CLI can save synthetic drafts to the default Drafts folder, never sends, and is tested only with fakes.
+
+The release validation exercises 500 synthetic branches, 5,000 draft identities, reordered replay and an intentional conflict. Distribution includes the unsigned Windows preview executable, screenshot and benchmark JSON only after CI passes.
