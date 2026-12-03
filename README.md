@@ -54,6 +54,30 @@ python -m mailflow.outlook preview.json --confirm-create-drafts
 
 The second command produces a local preview; the final command explicitly creates real draft items in the default Outlook Drafts folder. No mail is sent. Use a dedicated test profile: drafts may synchronize to its mailbox. Logical identities and content digests are stored in custom properties to detect sequential replays and conflicts among drafts still present in that folder. This is not a transactional mailbox ledger: concurrent executions, moved/deleted drafts and manual edits are not covered. On an uncertain save failure, the adapter stops; inspect the folder before retrying. Automated tests use a fake Outlook object model only, not an actual mailbox.
 
+## Reproducible scale demonstration
+
+```sh
+python -m mailflow.scale --branches 500
+```
+
+The benchmark creates a migration-day preview with two patch IDs for each of 500 synthetic branches, records 5,000 unique draft identities in temporary SQLite storage, replays them in reverse input order, and checks a deliberate content conflict. The expected outcome is 5,000 new identities, zero additional records on replay, and one conflict without overwriting the original. CI publishes the measured timing and counts as JSON. The benchmark does not measure Outlook throughput or actual email delivery.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    CLI[CLI] --> Planner
+    GUI[PyQt desktop] --> Session
+    Session --> Planner
+    Planner --> Catalog[Versioned template catalog]
+    Planner --> Preview[Offline draft plan]
+    Preview --> Ledger[(SQLite preview ledger)]
+    Preview --> Adapter[Separate opt-in Outlook adapter]
+    Adapter --> Drafts[Classic Outlook Drafts]
+```
+
+The preview executable is intentionally independent of the optional Outlook adapter. No code in the new workflow sends email. Real mailbox access requires explicit CLI confirmation and remains unverified against a live profile.
+
 ## Historical desktop application
 
 # Generador de Correos de Migración
