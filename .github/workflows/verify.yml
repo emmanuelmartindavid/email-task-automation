@@ -24,3 +24,14 @@ jobs:
       - run: python -m compileall -q main.py email_manager.py ui_manager.py mailflow
       - run: python -m unittest discover -s tests -v
       - run: python -m mailflow.planner --branch 0001 --branch 0002 --task Dia-Migracion --date 2026-12-15 --patch KB1 --patch KB2
+      - name: Verify replay and publish preview evidence
+        shell: bash
+        run: |
+          mkdir -p artifacts
+          python -m mailflow.planner --branch 0001 --branch 0002 --task Dia-Migracion --date 2026-12-15 --patch KB1 --patch KB2 --history artifacts/history.db > artifacts/first.json
+          python -m mailflow.planner --branch 0002 --branch 0001 --task Dia-Migracion --date 2026-12-15 --patch KB2 --patch KB1 --history artifacts/history.db > artifacts/replay.json
+          python -c 'import json; assert json.load(open("artifacts/first.json"))["history"] == {"created":20,"unchanged":0,"conflicts":0}; assert json.load(open("artifacts/replay.json"))["history"] == {"created":0,"unchanged":20,"conflicts":0}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-${{ matrix.os }}
+          path: artifacts/*.json
