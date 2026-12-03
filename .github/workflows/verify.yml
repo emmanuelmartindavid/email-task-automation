@@ -1,0 +1,26 @@
+name: MailFlow offline checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m compileall -q main.py email_manager.py ui_manager.py mailflow
+      - run: python -m unittest discover -s tests -v
+      - run: python -m mailflow.planner --branch 0001 --branch 0002 --task Dia-Migracion --date 2026-12-15 --patch KB1 --patch KB2

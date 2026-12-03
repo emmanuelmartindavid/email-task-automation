@@ -1,3 +1,18 @@
+# MailFlow — Email workflow automation
+
+Offline draft-planning lab for branch migration communications. The original PyQt5/Outlook desktop application is retained below as a legacy workflow; it requires a private configuration and classic Outlook. It is not exercised against actual mailboxes in CI.
+
+## Safe preview (Python 3.12, no dependencies)
+
+```sh
+python -m unittest discover -s tests -v
+python -m mailflow.planner --branch 0001 --branch 0002 --task Dia-Migracion --date 2026-12-15 --patch KB1 --patch KB2
+```
+
+The independent planner validates branch codes, ISO dates and patch identifiers, supports grouped, individual and migration-day draft plans, and renders escaped HTML. All preview recipients use example.invalid. The preview does not import Outlook, create mailbox items or send messages. Its built-in templates are demonstration content, not reproductions of private OFT files. See [roadmap](docs/roadmap.md).
+
+## Historical desktop application
+
 # Generador de Correos de Migración
 
 Este proyecto es una aplicación de escritorio desarrollada en Python que automatiza la generación de correos electrónicos para el proceso de migración de sucursales. La aplicación utiliza PyQt5 para la interfaz gráfica y se integra con Microsoft Outlook para el envío de correos.
