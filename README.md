@@ -31,6 +31,29 @@ python -m mailflow.desktop
 
 The desktop studio supports workflow selection, date and patch input, searchable branch selection, individual draft previews, recipient inspection and explicitly confirmed local persistence. Editing any planning input invalidates the previous preview. All recipients remain synthetic; no Outlook installation or credentials are necessary. The local ledger is stored under the user's home directory at .mailflow/history.db. The interface uses the bundled demo catalog, not private OFT templates, and blocks external preview resources and links. CI exercises actual GUI interactions in offscreen mode and captures a screenshot.
 
+## Windows executable
+
+Build the offline studio on Windows using Python 3.12:
+
+```powershell
+python -m pip install -r requirements-build.txt
+python -m PyInstaller --noconfirm --clean --onefile --windowed --name MailFlow --icon correo.ico --add-data "sucursales.csv:." --add-data "mailflow/demo_templates.json:mailflow" preview_app.py
+```
+
+CI builds MailFlow.exe and verifies its bundled resources and preview workflow using --self-test. The executable is an unsigned offline demo; it does not include or connect to Outlook.
+
+## Optional classic Outlook draft adapter
+
+The adapter is a separate opt-in CLI, not part of the offline executable. It requires Windows, classic desktop Outlook, a configured default mailbox and the optional pywin32 dependency. It only accepts synthetic branch recipients in example.invalid.
+
+```powershell
+python -m pip install -r requirements-outlook.txt
+python -m mailflow.planner --branch 0001 --task tarea-conforme --date 2026-12-15 | Set-Content -Encoding utf8 preview.json
+python -m mailflow.outlook preview.json --confirm-create-drafts
+```
+
+The second command produces a local preview; the final command explicitly creates real draft items in the default Outlook Drafts folder. No mail is sent. Use a dedicated test profile: drafts may synchronize to its mailbox. Logical identities and content digests are stored in custom properties to detect sequential replays and conflicts among drafts still present in that folder. This is not a transactional mailbox ledger: concurrent executions, moved/deleted drafts and manual edits are not covered. On an uncertain save failure, the adapter stops; inspect the folder before retrying. Automated tests use a fake Outlook object model only, not an actual mailbox.
+
 ## Historical desktop application
 
 # Generador de Correos de Migración

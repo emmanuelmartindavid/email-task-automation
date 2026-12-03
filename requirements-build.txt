@@ -1,0 +1,2 @@
+-r requirements-preview.txt
+pyinstaller==6.11.1
