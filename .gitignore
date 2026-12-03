@@ -153,3 +153,5 @@ ipython_config.py
 last_settings.json
 email_generator.log
 *.spec 
+artifacts/
+*.eml
